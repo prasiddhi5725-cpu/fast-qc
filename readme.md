@@ -36,10 +36,10 @@ Reads made only of N bases are left out of the per-read GC statistics, because t
 
 Each read must pass these, in this order:
 
-1. The header line starts with `@`
-2. The third line starts with `+`
-3. The sequence contains only `A`, `C`, `G`, `T`, `N` (lowercase is accepted)
-4. The sequence and quality lines have the same length
+1. The header line starts with `@`.
+2. The third line starts with `+`.
+3. The sequence contains only `A`, `C`, `G`, `T`, `N` (lowercase is accepted).
+4. The sequence and quality lines have the same length.
 
 The tool also reports an empty file, and a file whose line count is not a multiple of 4.
 
