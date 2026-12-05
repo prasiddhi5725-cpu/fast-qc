@@ -8,5 +8,8 @@ result.fastq
 actual.fastq
 *.gz
 .snakemake/
-paired1.fastq
-paired2.fastq
+paired_draft.py
+paired_draft_*.fastq
+paired_draft.fastq
+paired*_filtered.fastq
+paired*.fastq
