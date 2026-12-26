@@ -289,5 +289,19 @@ def paired_process_fastq_file(file):
 
     return headers, sequences, pluses, qualities
 
+def paired_check_fastq_format(headers, sequences, pluses, qualities):
+    for i in range(len(headers)):
+        if not headers[i].startswith("@"):
+            return "One or both input files do not have the correct FASTQ format. i.e., the header line does not start with '@'."
+    for i in range(len(pluses)):
+        if not pluses[i].startswith("+"):
+            return "One or both input files do not have the correct FASTQ format. i.e., the plus line does not start with '+'."
+    for i in range(len(sequences)):
+        if len(sequences[i])!=len(qualities[i]):
+            return "One or both input files do not have the correct FASTQ format. i.e., the sequence line and quality line do not have the same length."
+        if len(sequences[i])!=sequences[i].count("A")+sequences[i].count("C")+sequences[i].count("G")+sequences[i].count("T")+sequences [i].count("N"):
+            return "One or both input files do not have the correct FASTQ format. i.e., the sequence lines do not contain only valid nucleotide characters."
+    return ""
+
 if  __name__=="__main__":
     main()
