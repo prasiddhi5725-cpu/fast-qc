@@ -372,5 +372,26 @@ def paired_output_filtered_reads(headers_1, sequences_1, pluses_1, qualities_1, 
     output_file_1.close()
     output_file_2.close()
 
+def process_paired(file1,file2, output_1, output_2, threshold, verbose):
+    with open_fastq(file1) as file_1, open_fastq(file2) as file_2:
+        headers_1, sequences_1, pluses_1, qualities_1 = paired_process_fastq_file(file_1)
+        headers_2, sequences_2, pluses_2, qualities_2 = paired_process_fastq_file(file_2)
+        error_1=paired_check_fastq_format(headers_1, sequences_1, pluses_1, qualities_1)
+        if error_1!="":
+            print("Error found in the first input file:", error_1)
+            sys.exit(1)
+        
+        error_2=paired_check_fastq_format(headers_2, sequences_2, pluses_2, qualities_2)
+        if error_2!="":
+            print("Error found in the second input file:", error_2)
+            sys.exit(1)
+
+        error_3=paired_check_read_names(headers_1, headers_2)
+        if error_3!="":
+            print("Error found when checking read names:", error_3)
+            sys.exit(1)
+
+    paired_output_filtered_reads(headers_1, sequences_1, pluses_1, qualities_1, headers_2, sequences_2, pluses_2, qualities_2, output_1, output_2, threshold, verbose)
+
 if  __name__=="__main__":
     main()
