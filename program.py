@@ -303,5 +303,16 @@ def paired_check_fastq_format(headers, sequences, pluses, qualities):
             return "One or both input files do not have the correct FASTQ format. i.e., the sequence lines do not contain only valid nucleotide characters."
     return ""
 
+def paired_check_read_names(headers_1, headers_2):
+    if len(headers_1)!=len(headers_2):
+        return "R1 has " + str(len(headers_1)) + " reads but R2 has " + str(len(headers_2)) + " reads."
+  
+    for i in range(len(headers_1)):
+        name_1=headers_1[i].split()[0].split("/")[0]
+        name_2=headers_2[i].split()[0].split("/")[0]
+        if name_1!=name_2:
+            return "The two input files do not have the same reads."
+    return ""
+
 if  __name__=="__main__":
     main()
