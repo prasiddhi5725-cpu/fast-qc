@@ -314,7 +314,7 @@ def paired_check_read_names(headers_1, headers_2):
             return "The two input files do not have the same reads."
     return ""
 
-def paired_output_filtered_reads(headers_1, sequences_1, pluses_1, qualities_1, headers_2, sequences_2, pluses_2, qualities_2, output_1, output_2, threshold, verbose=False):
+def paired_output_filtered_reads(headers_1, sequences_1, pluses_1, qualities_1, headers_2, sequences_2, pluses_2, qualities_2, output_1, output_2, threshold, verbose):
     pairs_checked=0
     pairs_kept=0
     pairs_dropped=0
