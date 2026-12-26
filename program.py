@@ -314,5 +314,63 @@ def paired_check_read_names(headers_1, headers_2):
             return "The two input files do not have the same reads."
     return ""
 
+def paired_output_filtered_reads(headers_1, sequences_1, pluses_1, qualities_1, headers_2, sequences_2, pluses_2, qualities_2, output_1, output_2, threshold, verbose=False):
+    pairs_checked=0
+    pairs_kept=0
+    pairs_dropped=0
+
+    
+    print("Both input files have the correct FASTQ format.")
+
+    output_file_1=open(output_1,"w")
+    output_file_2=open(output_2,"w")
+
+    for i in range(len(qualities_1)):
+        scores_1=[]
+        scores_2=[]
+        for k in range(len(qualities_1[i])):
+            score_1=ord(qualities_1[i][k])-33
+            scores_1.append(score_1)
+        for k in range(len(qualities_2[i])):
+            score_2=ord(qualities_2[i][k])-33
+            scores_2.append(score_2)
+        pairs_checked+=1
+        if len(scores_1)==0 or len(scores_2)==0:
+            print("Warning: One or both reads at index",i,"have no quality scores. This read will be removed from the output file for both the files.")
+            pairs_dropped+=1
+            continue
+        average_quality_score_1=sum(scores_1)/len(scores_1)
+        average_quality_score_2=sum(scores_2)/len(scores_2)
+        if verbose:
+            print("Quality scores for read",i+1,"in read 1:",scores_1)
+            print("Quality scores for read",i+1,"in read 2:",scores_2)
+            print("Average quality score for read",i+1,"in read 1 is",average_quality_score_1)
+            print("Average quality score for read",i+1,"in read 2 is",average_quality_score_2)
+
+            if average_quality_score_1<threshold or average_quality_score_2<threshold:
+                print("Warning: The average quality score for read",i+1,"in read 1 is",average_quality_score_1,"and in read 2 is",average_quality_score_2,"which is below the threshold of",threshold,". This read will be removed from the output file for both the files.")
+
+        if average_quality_score_1<threshold or average_quality_score_2<threshold:
+            pairs_dropped+=1
+
+        else:
+            pairs_kept+=1
+            output_file_1.write(headers_1[i]+"\n")
+            output_file_1.write(sequences_1[i]+"\n")
+            output_file_1.write(pluses_1[i]+"\n")
+            output_file_1.write(qualities_1[i]+"\n")
+
+            output_file_2.write(headers_2[i]+"\n")
+            output_file_2.write(sequences_2[i]+"\n")
+            output_file_2.write(pluses_2[i]+"\n")
+            output_file_2.write(qualities_2[i]+"\n")
+
+    print("Total number of pairs checked:",pairs_checked)
+    print("Total number of pairs kept:",pairs_kept)
+    print("Total number of pairs dropped:",pairs_dropped)
+
+    output_file_1.close()
+    output_file_2.close()
+
 if  __name__=="__main__":
     main()
