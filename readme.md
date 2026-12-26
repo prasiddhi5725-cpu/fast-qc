@@ -9,12 +9,12 @@ I built it as a learning project in plain Python. The parsing, validation and st
 ## What it does
 
 - Reads plain `.fastq` and compressed `.fastq.gz` files
-python3 program.py -i test.fastq.gz
 - Validates every read and stops with a clear message if the file is broken
 - Reports read counts, read lengths, N bases, GC content, and quality statistics
 - Writes a new FASTQ file containing only the reads that pass a mean-quality threshold
 - Saves three plots: quality per position, read length distribution, and GC content per read
 - Runs multiple samples reproducibly via a `Snakemake` workflow (Snakefile), automatically discovering `.fastq` and `.fastq.gz` files in `data/`
+- Filters paired-end data (two files, R1 and R2): a pair is kept only if both reads pass the threshold, so the two outputs always stay in sync
 
 ### Statistics reported
 
@@ -42,6 +42,25 @@ Each read must pass these, in this order:
 4. The sequence and quality lines have the same length.
 
 The tool also reports an empty file, and a file whose line count is not a multiple of 4.
+
+## Paired-end mode
+
+Give two files, R1 with `-i` and R2 with `--input2`, to run in paired-end mode:
+
+```bash
+python3 program.py -i paired1.fastq --input2 paired2.fastq -o out1.fastq --output2 out2.fastq
+```
+
+How it works:
+
+1. Both files are checked with the same format rules as single-end mode.
+2. R1 and R2 must have the same number of reads, and the read names must match pair by pair (anything after a `/` is ignored).
+3. A pair is kept only if the mean quality of both reads is at least the threshold. If either read fails, the pair is removed from both output files, so the two outputs always stay in sync.
+4. The tool prints the number of pairs checked, kept and dropped.
+
+If a check fails, the tool stops and says which file or which problem it found.
+
+Paired-end mode does not yet report full statistics or save plots. Use single-end mode on each file if you need those.
 
 ---
 
@@ -77,6 +96,9 @@ python3 program.py -i test.fastq
 | `-o`, `--output` | File that receives the reads that pass | `filtered.fastq` |
 | `--plot` | Save the three plots | off |
 | `--verbose` | Print per-read lines, read lengths, and per-position means | off |
+| `--input2` | Second FASTQ file (R2). Turns on paired-end mode | none|
+| `--output2` | Output file for R2 reads that pass | `filtered2.fastq` |
+| `--prefix` | Adds a prefix to the plot file names | empty |
 
 Without `--verbose`, only the summary is printed. This matters on large files, because printing a line for every read is very slow.
 
@@ -93,6 +115,7 @@ snakemake --cores 1
 
 # override the quality threshold (default is 20)
 snakemake --cores 1 --config threshold=25
+```
 
 ### Examples
 
@@ -108,6 +131,9 @@ python3 program.py -i test.fastq -t 25 -o strict.fastq --plot
 
 # print everything, one line per read
 python3 program.py -i test.fastq --verbose
+
+# paired-end: R1 and R2 filtered together
+python3 program.py -i paired1.fastq --input2 paired2.fastq -o out1.fastq --output2 out2.fastq
 ```
 
 ### Output files
@@ -118,6 +144,7 @@ python3 program.py -i test.fastq --verbose
 | `quality_plot.png` | with `--plot` |
 | `read_length_plot.png` | with `--plot` |
 | `gc_plot.png` | with `--plot` |
+| `filtered2.fastq` (or the name given with `--output2`) | paired-end mode |
 
 If a read in the input is invalid, the tool stops, prints which read and why, and warns that the output file is incomplete.
 
@@ -145,6 +172,16 @@ Bases with Q30 or higher:  70.91 %
 Minimum GC content:  0.0
 Maximum GC content:  100.0
 Average GC content:  50.83
+```
+
+Running paired-end mode on included `paired1.fastq` and `paired2.fastq` gives:
+
+```text
+Paired-end mode selected.
+Both input files have the correct FASTQ format.
+Total number of pairs checked: 4
+Total number of pairs kept: 2
+Total number of pairs dropped: 2
 ```
 
 ---
@@ -205,17 +242,19 @@ The tests cover the small functions: GC counting, GC percentage, quality decodin
 ├── requirements.txt
 ├── .gitignore
 └── README.md
+```
 ---
 
 ## Limitations
 
-- Single-end reads only. Paired-end files (two files) are not supported yet.
 - Assumes Phred+33 quality encoding, which is what current Illumina data uses.
 - Written in plain Python, so it is much slower than established tools on large files.
+- Paired-end mode filters pairs but does not yet report full statistics or plots. The Snakemake workflow handles single-end files only
 
 ## Planned
 
-- Paired-end mode
+- Statistics and plots for paired-end mode
+
 ---
 
 ## Author
