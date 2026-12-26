@@ -67,7 +67,7 @@ def main():
 def open_fastq(filename):
     if filename.endswith(".gz"):
         return gzip.open(filename,"rt",encoding="utf-8")
-    return open(filename)
+    return open(filename,"r",encoding="utf-8")
 
 def process_file(filename,quality_threshold,output_file,verbose):
 
@@ -265,6 +265,29 @@ def print_report(line_number,total_bases,n_count,total_score,gc_count,read_lengt
         means=position_mean(position_total,position_count)
         for i in range (len(means)):
             print("Mean of position",i+1,"is:",means[i])
+
+def paired_process_fastq_file(file):
+    line_number = 0
+    headers = []
+    sequences = []
+    pluses = []
+    qualities = []
+
+    for line in file:
+        line = line.strip()
+        if not line:
+            continue
+        if line_number % 4 == 0:
+            headers.append(line)
+        elif line_number % 4 == 1:
+            sequences.append(line)
+        elif line_number % 4 == 2:
+            pluses.append(line)
+        elif line_number % 4 == 3:
+            qualities.append(line)
+        line_number += 1
+
+    return headers, sequences, pluses, qualities
 
 if  __name__=="__main__":
     main()

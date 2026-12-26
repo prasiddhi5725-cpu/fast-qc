@@ -13,3 +13,5 @@ paired_draft_*.fastq
 paired_draft.fastq
 paired*_filtered.fastq
 paired*.fastq
+filtered_*.fastq
+output_*.fastq
