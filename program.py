@@ -62,7 +62,7 @@ def main():
 
     else:
         print("Paired-end mode selected.")
-        print("Paired-end mode is not yet implemented. Please use single-end mode for now.")
+        process_paired(uploaded_file,uploaded_file2,output_file,output_file2,quality_threshold,args.verbose)
 
 def open_fastq(filename):
     if filename.endswith(".gz"):
